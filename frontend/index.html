@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game Theory Simulator</title>
+  <meta name="description" content="Interactive Game Theory Simulator — Nim, Grundy, Misere, Multi-Game Analysis with AI opponent." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- ── Splash Screen ─────────────────────────────────────────────────────── -->
+<div id="splash">
+  <div class="splash-inner">
+    <div class="splash-logo">⬡</div>
+    <h1 class="splash-title">GAME THEORY</h1>
+    <p class="splash-sub">SIMULATOR</p>
+    <div class="splash-bar"><div class="splash-fill" id="splashFill"></div></div>
+    <p class="splash-status" id="splashStatus">Initializing engine…</p>
+  </div>
+</div>
+
+<!-- ── App Shell ─────────────────────────────────────────────────────────── -->
+<div id="app" class="hidden">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-icon">⬡</span>
+      <span class="brand-text">GTS</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="nav-item active" data-page="home"         id="nav-home">        <span class="nav-icon">🏠</span><span class="nav-label">Home</span></a>
+      <a class="nav-item"        data-page="nim"          id="nav-nim">         <span class="nav-icon">🔢</span><span class="nav-label">Nim Analysis</span></a>
+      <a class="nav-item"        data-page="play"         id="nav-play">        <span class="nav-icon">🎮</span><span class="nav-label">Play vs AI</span></a>
+      <a class="nav-item"        data-page="misere"       id="nav-misere">      <span class="nav-icon">💀</span><span class="nav-label">Misère Nim</span></a>
+      <a class="nav-item"        data-page="grundy"       id="nav-grundy">      <span class="nav-icon">🧮</span><span class="nav-label">Grundy Game</span></a>
+      <a class="nav-item"        data-page="multi"        id="nav-multi">       <span class="nav-icon">🌐</span><span class="nav-label">Multi Game</span></a>
+      <a class="nav-item"        data-page="leaderboard" id="nav-leaderboard"> <span class="nav-icon">🏆</span><span class="nav-label">Leaderboard</span></a>
+    </nav>
+    <div class="sidebar-footer">v1.0 · C++ Core</div>
+  </aside>
+
+  <!-- Mobile topbar -->
+  <header class="topbar">
+    <button class="menu-btn" id="menuBtn">☰</button>
+    <span class="topbar-title">Game Theory Simulator</span>
+  </header>
+
+  <!-- Main content -->
+  <main class="main-content" id="mainContent">
+
+    <!-- ── HOME ──────────────────────────────────────────────────────────── -->
+    <section class="page active" id="page-home">
+      <div class="hero">
+        <div class="hero-badge">POWERED BY C++</div>
+        <h1 class="hero-title">Game Theory<br/><span class="gradient-text">Simulator</span></h1>
+        <p class="hero-desc">Explore combinatorial game theory through interactive Nim variants, Grundy numbers, and optimal AI strategy.</p>
+      </div>
+      <div class="cards-grid" id="homeCards">
+        <div class="card glow-cyan"  data-page="nim">       <div class="card-icon">🔢</div><h3>Nim Analysis</h3>      <p>Compute XOR nim-sum to determine winning or losing positions instantly.</p>    <button class="card-btn">Analyze →</button></div>
+        <div class="card glow-green" data-page="play">      <div class="card-icon">🎮</div><h3>Play vs AI</h3>       <p>Challenge the optimal AI opponent in the classic game of Nim.</p>              <button class="card-btn">Play →</button></div>
+        <div class="card glow-red"   data-page="misere">    <div class="card-icon">💀</div><h3>Misère Nim</h3>      <p>Last stone loses — analyze positions under the Misère convention.</p>          <button class="card-btn">Analyze →</button></div>
+        <div class="card glow-purple" data-page="grundy">   <div class="card-icon">🧮</div><h3>Grundy Game</h3>     <p>Compute Sprague-Grundy values for custom subtraction games.</p>               <button class="card-btn">Compute →</button></div>
+        <div class="card glow-yellow" data-page="multi">    <div class="card-icon">🌐</div><h3>Multi Game</h3>      <p>Combine independent games using XOR of Grundy values.</p>                     <button class="card-btn">Combine →</button></div>
+        <div class="card glow-orange" data-page="leaderboard"><div class="card-icon">🏆</div><h3>Leaderboard</h3>  <p>See top players and track your wins against the AI.</p>                       <button class="card-btn">View →</button></div>
+      </div>
+      <div class="theory-strip">
+        <div class="theory-card"><h4>Sprague-Grundy</h4><p>Every impartial game is equivalent to a single Nim heap of size equal to its Grundy number.</p></div>
+        <div class="theory-card"><h4>XOR Strategy</h4><p>The first player wins if and only if the XOR (nim-sum) of all pile sizes is non-zero.</p></div>
+        <div class="theory-card"><h4>Misère Twist</h4><p>Under Misère rules, the strategy flips only at the very end — when all piles are size ≤ 1.</p></div>
+      </div>
+    </section>
+
+    <!-- ── NIM ANALYSIS ──────────────────────────────────────────────────── -->
+    <section class="page" id="page-nim">
+      <div class="page-header"><h2 class="page-title">🔢 Nim Analysis</h2><p class="page-desc">Enter pile sizes to compute the nim-sum (XOR) and determine the game outcome.</p></div>
+      <div class="form-card">
+        <div class="input-row">
+          <label>Number of Piles</label>
+          <div class="stepper">
+            <button class="step-btn" id="nimDecPiles">−</button>
+            <span id="nimPileCount">3</span>
+            <button class="step-btn" id="nimIncPiles">+</button>
+          </div>
+        </div>
+        <div id="nimPileInputs" class="pile-inputs"></div>
+        <button class="btn-primary" id="nimAnalyzeBtn">⚡ Analyze Position</button>
+      </div>
+      <div class="result-card hidden" id="nimResult">
+        <div class="nim-sum-display"><span class="result-label">NIM-SUM (XOR)</span><span class="result-value" id="nimSumVal">0</span></div>
+        <div class="verdict" id="nimVerdict"></div>
+        <div class="verdict-desc" id="nimVerdictDesc"></div>
+      </div>
+    </section>
+
+    <!-- ── PLAY VS AI ─────────────────────────────────────────────────────── -->
+    <section class="page" id="page-play">
+      <div class="page-header"><h2 class="page-title">🎮 Play vs AI</h2><p class="page-desc">Take the last stone to win. The AI plays optimally using nim-sum strategy.</p></div>
+      <div id="playSetup">
+        <div class="form-card">
+          <div class="input-row"><label>Your Name</label><input class="text-input" id="playerName" placeholder="Enter your name" value="Player" /></div>
+          <div class="input-row">
+            <label>Number of Piles</label>
+            <div class="stepper">
+              <button class="step-btn" id="playDecPiles">−</button>
+              <span id="playPileCount">3</span>
+              <button class="step-btn" id="playIncPiles">+</button>
+            </div>
+          </div>
+          <div id="playPileInputs" class="pile-inputs"></div>
+          <button class="btn-primary" id="playStartBtn">🚀 Start Game</button>
+        </div>
+      </div>
+      <div id="playBoard" class="hidden">
+        <div class="turn-indicator" id="turnIndicator">Your Turn</div>
+        <div id="pilesDisplay" class="piles-display"></div>
+        <div class="move-controls" id="moveControls">
+          <div class="input-row"><label>Select Pile (0-indexed)</label><input class="text-input" id="movePile" type="number" min="0" placeholder="0" /></div>
+          <div class="input-row"><label>Stones to Remove</label><input class="text-input" id="moveAmount" type="number" min="1" placeholder="1" /></div>
+          <button class="btn-primary" id="makeMoveBtn">✊ Make Move</button>
+        </div>
+        <div id="gameMessage" class="game-msg hidden"></div>
+      </div>
+    </section>
+
+    <!-- ── MISERE ─────────────────────────────────────────────────────────── -->
+    <section class="page" id="page-misere">
+      <div class="page-header"><h2 class="page-title">💀 Misère Nim</h2><p class="page-desc">Same as Nim — but taking the <strong>last</strong> stone makes you <strong>lose</strong>.</p></div>
+      <div class="form-card">
+        <div class="input-row">
+          <label>Number of Piles</label>
+          <div class="stepper">
+            <button class="step-btn" id="misDecPiles">−</button>
+            <span id="misPileCount">3</span>
+            <button class="step-btn" id="misIncPiles">+</button>
+          </div>
+        </div>
+        <div id="misPileInputs" class="pile-inputs"></div>
+        <button class="btn-primary" id="misAnalyzeBtn">💀 Analyze Misère</button>
+      </div>
+      <div class="result-card hidden" id="misResult">
+        <div class="verdict" id="misVerdict"></div>
+        <div class="verdict-desc" id="misVerdictDesc"></div>
+      </div>
+    </section>
+
+    <!-- ── GRUNDY ─────────────────────────────────────────────────────────── -->
+    <section class="page" id="page-grundy">
+      <div class="page-header"><h2 class="page-title">🧮 Grundy Game</h2><p class="page-desc">Compute Sprague-Grundy values for a subtraction game with custom allowed moves.</p></div>
+      <div class="form-card">
+        <div class="input-row"><label>Total Stones (n)</label><input class="text-input" id="grundyStones" type="number" min="1" max="50" value="10" /></div>
+        <div class="input-row"><label>Allowed Moves (comma-separated)</label><input class="text-input" id="grundyMoves" placeholder="e.g. 1,3,4" value="1,3,4" /></div>
+        <button class="btn-primary" id="grundyComputeBtn">🧮 Compute Grundy Values</button>
+      </div>
+      <div class="result-card hidden" id="grundyResult">
+        <div class="verdict" id="grundyVerdict"></div>
+        <div class="verdict-desc" id="grundyVerdictDesc"></div>
+        <div class="grundy-table-wrap"><table class="grundy-table" id="grundyTable"></table></div>
+      </div>
+    </section>
+
+    <!-- ── MULTI GAME ─────────────────────────────────────────────────────── -->
+    <section class="page" id="page-multi">
+      <div class="page-header"><h2 class="page-title">🌐 Multi Game Analysis</h2><p class="page-desc">Combine independent games by XOR-ing their Grundy values (moves: 1, 2, 3).</p></div>
+      <div class="form-card">
+        <div class="input-row">
+          <label>Number of Games</label>
+          <div class="stepper">
+            <button class="step-btn" id="multiDecGames">−</button>
+            <span id="multiGameCount">3</span>
+            <button class="step-btn" id="multiIncGames">+</button>
+          </div>
+        </div>
+        <div id="multiGameInputs" class="pile-inputs"></div>
+        <button class="btn-primary" id="multiAnalyzeBtn">🌐 Combine & Analyze</button>
+      </div>
+      <div class="result-card hidden" id="multiResult">
+        <div class="nim-sum-display"><span class="result-label">COMBINED XOR</span><span class="result-value" id="multiXorVal">0</span></div>
+        <div id="multiGrundyList" class="grundy-pills"></div>
+        <div class="verdict" id="multiVerdict"></div>
+        <div class="verdict-desc" id="multiVerdictDesc"></div>
+      </div>
+    </section>
+
+    <!-- ── LEADERBOARD ────────────────────────────────────────────────────── -->
+    <section class="page" id="page-leaderboard">
+      <div class="page-header"><h2 class="page-title">🏆 Leaderboard</h2><p class="page-desc">Top players ranked by total wins against the AI.</p></div>
+      <div class="lb-controls">
+        <button class="btn-primary" id="lbRefreshBtn">🔄 Refresh</button>
+      </div>
+      <div id="lbTable" class="lb-table"></div>
+      <div class="form-card" style="margin-top:2rem">
+        <p style="color:var(--text-muted);margin-bottom:1rem;font-size:.9rem">Manually add a win (for testing)</p>
+        <div class="input-row"><label>Player Name</label><input class="text-input" id="lbAddName" placeholder="Name" /></div>
+        <button class="btn-secondary" id="lbAddWinBtn">➕ Add Win</button>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ── Winner Modal ───────────────────────────────────────────────────────── -->
+<div class="modal-overlay hidden" id="winModal">
+  <div class="modal">
+    <div class="modal-emoji" id="modalEmoji">🎉</div>
+    <h2 class="modal-title" id="modalTitle">You Win!</h2>
+    <p class="modal-desc" id="modalDesc"></p>
+    <button class="btn-primary" id="modalClose">Play Again</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast hidden" id="toast"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>

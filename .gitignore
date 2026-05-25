@@ -1,0 +1,13 @@
+# Node
+backend/node_modules/
+backend/package-lock.json
+
+# Compiled binary (others compile it themselves)
+backend/game_api.exe
+
+# Leaderboard data (local only)
+backend/leaderboard.txt
+
+# OS files
+.DS_Store
+Thumbs.db
